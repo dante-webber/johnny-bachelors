@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Johnny's Bachelor Party 🎉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-dark: #0a0a0f;
+  --bg-card: #13131a;
+  --gold: #f0c040;
+  --gold-dim: #a8872e;
+  --neon-pink: #ff2d7b;
+  --neon-blue: #00d4ff;
+  --neon-green: #39ff14;
+  --text: #f0ece4;
+  --text-dim: #8a8694;
+  --surface: #1c1c28;
+  --surface-light: #26263a;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255, 45, 123, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(0, 212, 255, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(240, 192, 64, 0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Floating particles */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: float linear infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.4; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  letter-spacing: 0.06em;
+  background: linear-gradient(135deg, var(--gold) 0%, #ffe08a 40%, var(--gold) 70%, #d4a017 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(240, 192, 64, 0.3));
+  line-height: 1.1;
+}
+
+.header .subtitle {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+  color: var(--neon-pink);
+  margin-top: 0.3rem;
+  text-shadow: 0 0 20px rgba(255, 45, 123, 0.5);
+}
+
+/* Settings button */
+.settings-btn {
+  position: fixed;
+  top: 1.2rem;
+  right: 1.2rem;
+  z-index: 100;
+  background: var(--surface);
+  border: 1px solid rgba(240, 192, 64, 0.2);
+  color: var(--gold);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.settings-btn:hover {
+  background: var(--surface-light);
+  border-color: var(--gold);
+  transform: rotate(60deg);
+  box-shadow: 0 0 20px rgba(240, 192, 64, 0.2);
+}
+
+.settings-btn svg { width: 22px; height: 22px; }
+
+/* Main container */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Wheel area */
+.wheel-container {
+  position: relative;
+  width: min(85vw, 520px);
+  height: min(85vw, 520px);
+  margin: 0.5rem auto 1.5rem;
+}
+
+.wheel-outer {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--gold), var(--gold-dim), var(--gold), var(--gold-dim), var(--gold), var(--gold-dim), var(--gold), var(--gold-dim), var(--gold));
+  animation: shimmer 4s linear infinite;
+  filter: blur(0.5px);
+}
+
+@keyframes shimmer {
+  0% { filter: brightness(1) blur(0.5px); }
+  50% { filter: brightness(1.2) blur(0.5px); }
+  100% { filter: brightness(1) blur(0.5px); }
+}
+
+.wheel-outer::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--bg-dark);
+}
+
+canvas#wheel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Pointer / Arrow */
+.pointer {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  filter: drop-shadow(0 4px 12px rgba(240, 192, 64, 0.6));
+}
+
+.pointer svg {
+  width: 44px;
+  height: 50px;
+}
+
+/* Center hub */
+.center-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe08a, var(--gold), #b8860b);
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 30px rgba(240, 192, 64, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.85rem;
+  color: #1a1a2e;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+/* Spin button */
+.spin-btn {
+  background: linear-gradient(135deg, var(--gold) 0%, #d4a017 100%);
+  color: #0a0a0f;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.12em;
+  border: none;
+  padding: 1rem 3.5rem;
+  border-radius: 60px;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 25px rgba(240, 192, 64, 0.3), 0 0 60px rgba(240, 192, 64, 0.1);
+  overflow: hidden;
+}
+
+.spin-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+}
+
+.spin-btn:hover::before { transform: translateX(100%); }
+
+.spin-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 35px rgba(240, 192, 64, 0.4), 0 0 80px rgba(240, 192, 64, 0.15);
+}
+
+.spin-btn:active { transform: translateY(0); }
+
+.spin-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none;
+}
+
+.remaining-count {
+  text-align: center;
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+
+.remaining-count span { color: var(--gold); font-weight: 600; }
+
+/* Card overlay */
+.card-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 1rem;
+}
+
+.card-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.challenge-card {
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 2.5rem 2rem 2rem;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  border: 1px solid rgba(240, 192, 64, 0.15);
+  box-shadow: 0 25px 80px rgba(0,0,0,0.5), 0 0 60px rgba(240, 192, 64, 0.08);
+  transform: scale(0.8) translateY(40px);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.card-overlay.active .challenge-card {
+  transform: scale(1) translateY(0);
+}
+
+.challenge-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--neon-pink), var(--gold), var(--neon-blue));
+}
+
+.card-number {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  margin-bottom: 0.8rem;
+}
+
+.card-animation {
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 1.2rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+}
+
+.card-animation .emoji-main {
+  animation: cardBounce 0.6s ease-out;
+  display: inline-block;
+}
+
+@keyframes cardBounce {
+  0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.card-animation .orbit {
+  position: absolute;
+  font-size: 1.6rem;
+  animation: orbit 3s linear infinite;
+}
+
+@keyframes orbit {
+  0% { transform: rotate(0deg) translateX(50px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(50px) rotate(-360deg); }
+}
+
+.card-animation .orbit:nth-child(2) { animation-delay: -1s; }
+.card-animation .orbit:nth-child(3) { animation-delay: -2s; }
+
+.card-animation .float-emoji {
+  position: absolute;
+  animation: floatAround 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes floatAround {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-12px) rotate(10deg); }
+}
+
+.card-animation .pulse-emoji {
+  animation: pulse 1.5s ease-in-out infinite;
+  display: inline-block;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.card-animation .wiggle-emoji {
+  animation: wiggle 0.5s ease-in-out infinite;
+  display: inline-block;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+.card-animation .dance-emoji {
+  animation: dance 0.8s ease-in-out infinite;
+  display: inline-block;
+}
+
+@keyframes dance {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(-10deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-8px) rotate(10deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+.card-animation .shake-emoji {
+  animation: shake 0.4s ease-in-out infinite;
+  display: inline-block;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.card-animation .sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: sparkle 1.2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.challenge-text {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--text);
+  font-weight: 400;
+  margin-bottom: 1.5rem;
+  min-height: 3rem;
+}
+
+.card-close-btn {
+  background: var(--surface);
+  border: 1px solid rgba(240, 192, 64, 0.25);
+  color: var(--gold);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.75rem 2.5rem;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.card-close-btn:hover {
+  background: rgba(240, 192, 64, 0.1);
+  border-color: var(--gold);
+}
+
+/* Free pass special */
+.card-free-pass .challenge-text {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1.5rem;
+  color: var(--neon-green);
+  text-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+}
+
+/* Confetti canvas */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  pointer-events: none;
+}
+
+/* Settings panel */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, 0.8);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  padding: 1rem;
+}
+
+.settings-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.settings-panel {
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid rgba(240, 192, 64, 0.15);
+  box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+  transform: translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.settings-overlay.active .settings-panel {
+  transform: translateY(0);
+}
+
+.settings-panel::-webkit-scrollbar { width: 6px; }
+.settings-panel::-webkit-scrollbar-track { background: transparent; }
+.settings-panel::-webkit-scrollbar-thumb { background: var(--surface-light); border-radius: 3px; }
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.settings-header h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.settings-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.3rem;
+  transition: color 0.2s;
+}
+
+.settings-close:hover { color: var(--text); }
+
+/* Settings actions */
+.settings-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.settings-actions button {
+  flex: 1;
+  min-width: 120px;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 192, 64, 0.2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.settings-actions button:hover {
+  background: var(--surface-light);
+  border-color: var(--gold);
+}
+
+.settings-actions button.reset-btn {
+  border-color: rgba(255, 45, 123, 0.3);
+  color: var(--neon-pink);
+}
+
+.settings-actions button.reset-btn:hover {
+  background: rgba(255, 45, 123, 0.1);
+  border-color: var(--neon-pink);
+}
+
+/* Add challenge form */
+.add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.add-form input {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--surface-light);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.add-form input::placeholder { color: var(--text-dim); }
+.add-form input:focus { border-color: var(--gold); }
+
+.add-form button {
+  padding: 0.7rem 1.2rem;
+  border-radius: 12px;
+  border: none;
+  background: var(--gold);
+  color: #0a0a0f;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.add-form button:hover { background: #ffe08a; }
+
+/* Challenge list in settings */
+.challenge-list-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.challenge-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.challenge-item.removed {
+  opacity: 0.35;
+  background: transparent;
+  border: 1px dashed var(--surface-light);
+}
+
+.challenge-item .num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  color: var(--gold);
+  min-width: 22px;
+}
+
+.challenge-item .text {
+  flex: 1;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.challenge-item.removed .text {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.challenge-item button {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+  white-space: nowrap;
+}
+
+.challenge-item button.remove-btn:hover { color: var(--neon-pink); background: rgba(255, 45, 123, 0.1); }
+.challenge-item button.restore-btn { color: var(--neon-green); }
+.challenge-item button.restore-btn:hover { background: rgba(57, 255, 20, 0.1); }
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--surface);
+  border: 1px solid rgba(240, 192, 64, 0.2);
+  color: var(--text);
+  padding: 0.8rem 1.5rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  z-index: 400;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* All done state */
+.all-done {
+  text-align: center;
+  padding: 2rem;
+  display: none;
+}
+
+.all-done h2 {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 2rem;
+  color: var(--neon-pink);
+  text-shadow: 0 0 30px rgba(255, 45, 123, 0.4);
+  margin-bottom: 0.5rem;
+}
+
+.all-done p {
+  color: var(--text-dim);
+  font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .header { padding: 1.5rem 1rem 0.5rem; }
+  .wheel-container { margin: 0.2rem auto 1rem; }
+  .challenge-card { padding: 2rem 1.5rem 1.5rem; }
+  .card-animation { width: 110px; height: 110px; font-size: 3.2rem; }
+  .center-hub { width: 55px; height: 55px; font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Settings button -->
+<button class="settings-btn" onclick="toggleSettings()" aria-label="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+
+<!-- Header -->
+<div class="header">
+  <h1>JOHNNY'S BACHELOR BASH</h1>
+  <div class="subtitle">Spin the Wheel of Fate! 🐄</div>
+</div>
+
+<!-- Main -->
+<div class="main-container">
+  <div class="wheel-container">
+    <div class="wheel-outer"></div>
+    <canvas id="wheel" width="520" height="520"></canvas>
+    <div class="pointer">
+      <svg viewBox="0 0 44 50" fill="none">
+        <defs>
+          <linearGradient id="ptrGrad" x1="22" y1="0" x2="22" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffe08a"/>
+            <stop offset="100%" stop-color="#d4a017"/>
+          </linearGradient>
+          <filter id="ptrShadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/></filter>
+        </defs>
+        <path d="M22 50 L6 10 Q22 0 38 10 Z" fill="url(#ptrGrad)" filter="url(#ptrShadow)"/>
+      </svg>
+    </div>
+    <div class="center-hub">SPIN</div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spinWheel()">SPIN THE WHEEL</button>
+  <div class="remaining-count">Challenges remaining: <span id="remainCount">14</span></div>
+
+  <div class="all-done" id="allDone">
+    <h2>All Challenges Complete! 🎉</h2>
+    <p>You absolute legends. Johnny's officially ready for marriage!</p>
+  </div>
+</div>
+
+<!-- Challenge card overlay -->
+<div class="card-overlay" id="cardOverlay" onclick="closeCard(event)">
+  <div class="challenge-card" id="challengeCard">
+    <div class="card-number" id="cardNumber"></div>
+    <div class="card-animation" id="cardAnimation"></div>
+    <div class="challenge-text" id="cardText"></div>
+    <button class="card-close-btn" onclick="closeCard()">GOT IT!</button>
+  </div>
+</div>
+
+<!-- Confetti -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Settings overlay -->
+<div class="settings-overlay" id="settingsOverlay" onclick="closeSettings(event)">
+  <div class="settings-panel" onclick="event.stopPropagation()">
+    <div class="settings-header">
+      <h2>⚙️ SETTINGS</h2>
+      <button class="settings-close" onclick="toggleSettings()">✕</button>
+    </div>
+    <div class="settings-actions">
+      <button class="reset-btn" onclick="resetAll()">🔄 Reset All</button>
+      <button onclick="restoreAll()">♻️ Restore Removed</button>
+    </div>
+    <div class="add-form">
+      <input type="text" id="newChallenge" placeholder="Add a new challenge..." onkeydown="if(event.key==='Enter')addChallenge()">
+      <button onclick="addChallenge()">+ Add</button>
+    </div>
+    <div class="challenge-list-label">All Challenges</div>
+    <div class="challenge-list" id="challengeList"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Challenge data ──
+const DEFAULT_CHALLENGES = [
+  { id: 1, text: "Talk in a Josh Garrels voice for 3 minutes.", icon: "🎤", theme: "music" },
+  { id: 2, text: "Take a photo with 2 strangers.", icon: "📸", theme: "social" },
+  { id: 3, text: "Play a game of 30 Seconds with a stranger.", icon: "⏱️", theme: "game" },
+  { id: 4, text: "Moo instead of talking for 2 minutes.", icon: "🐄", theme: "cow" },
+  { id: 5, text: 'Sing "She Always Gets What She Wants" — the moo at the end 😂 (ask 2 people to join you)', icon: "🎵", theme: "music" },
+  { id: 6, text: "Tell a cow joke. Make it a good one! 🐮", icon: "😂", theme: "cow" },
+  { id: 7, text: 'Dance to "I Like to Move It Move It" AND video call Jazz while doing it!', icon: "💃", theme: "dance" },
+  { id: 8, text: "Sing the first two parts of the National Anthem REALLY LOUDLY.", icon: "🇿🇦", theme: "sing" },
+  { id: 9, text: "Play a game of charades with the group.", icon: "🎭", theme: "game" },
+  { id: 10, text: "Challenge a stranger to Rock Paper Scissors.", icon: "✊", theme: "game" },
+  { id: 11, text: "Give a speech to a groomsman: convince them cows deserve to vote at elections. Be serious — don't laugh!", icon: "🗳️", theme: "cow" },
+  { id: 12, text: "You must now be a German cow for 3 minutes. Ja, wirklich!", icon: "🇩🇪", theme: "cow" },
+  { id: 13, text: "FREE PASS! Lucky you!", icon: "🎉", theme: "free" },
+  { id: 14, text: "FREE PASS! Lucky you!", icon: "🎉", theme: "free" },
+];
+
+let allChallenges = JSON.parse(JSON.stringify(DEFAULT_CHALLENGES));
+let activeChallenges = [...allChallenges];
+let removedIds = new Set();
+let spinning = false;
+let currentRotation = 0;
+let nextId = 15;
+
+// ── Segment Colors ──
+const SEGMENT_COLORS = [
+  '#e63946', '#ff6b35', '#f7b32b', '#2ec4b6',
+  '#3a86ff', '#8338ec', '#ff006e', '#06d6a0',
+  '#118ab2', '#ef476f', '#ffd166', '#06d6a0',
+  '#9b5de5', '#00bbf9'
+];
+
+// ── Canvas setup ──
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const DPR = window.devicePixelRatio || 1;
+canvas.width = 520 * DPR;
+canvas.height = 520 * DPR;
+ctx.scale(DPR, DPR);
+
+// ── Draw Wheel ──
+function drawWheel(rotation = 0) {
+  const cx = 260, cy = 260, r = 248;
+  ctx.clearRect(0, 0, 520, 520);
+
+  if (activeChallenges.length === 0) {
+    ctx.fillStyle = '#1c1c28';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8a8694';
+    ctx.font = '500 18px Outfit';
+    ctx.textAlign = 'center';
+    ctx.fillText('No challenges!', cx, cy);
+    return;
+  }
+
+  const n = activeChallenges.length;
+  const arc = (Math.PI * 2) / n;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+
+  for (let i = 0; i < n; i++) {
+    const angle = i * arc;
+    const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length];
+
+    // Draw segment
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, angle, angle + arc);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    // Subtle darker border
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Inner lighter line
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, angle, angle + arc);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Text
+    ctx.save();
+    ctx.rotate(angle + arc / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${n > 10 ? 18 : 22}px 'Bebas Neue', sans-serif`;
+    ctx.shadowColor = 'rgba(0,0,0,0.4)';
+    ctx.shadowBlur = 4;
+
+    const challenge = activeChallenges[i];
+    const label = challenge.theme === 'free' ? '★' : challenge.displayNum || challenge.id;
+    ctx.fillText(label, r * 0.62, 6);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+// ── Spin Logic ──
+function spinWheel() {
+  if (spinning || activeChallenges.length === 0) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+
+  const n = activeChallenges.length;
+  const extraSpins = 5 + Math.random() * 3; // 5-8 full rotations
+  const targetIndex = Math.floor(Math.random() * n);
+  const arc = (Math.PI * 2) / n;
+
+  // The pointer is at the top (3 o'clock is 0, top is -PI/2)
+  // We need the target segment to land at the top
+  const targetAngle = -(targetIndex * arc + arc / 2) - Math.PI / 2;
+  const totalRotation = extraSpins * Math.PI * 2 + (targetAngle - (currentRotation % (Math.PI * 2)));
+
+  const finalRotation = currentRotation + totalRotation;
+  const duration = 4000 + Math.random() * 1000;
+  const startTime = performance.now();
+  const startRotation = currentRotation;
+
+  function easeOutQuart(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  // Tick sound simulation
+  let lastSegment = -1;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const eased = easeOutQuart(t);
+
+    currentRotation = startRotation + totalRotation * eased;
+    drawWheel(currentRotation);
+
+    // Check for segment change for click effect
+    const normalizedAngle = (((-currentRotation - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const currentSeg = Math.floor(normalizedAngle / arc) % n;
+    if (currentSeg !== lastSegment) {
+      lastSegment = currentSeg;
+      // Visual tick - brief pointer animation
+      const ptr = document.querySelector('.pointer');
+      ptr.style.transition = 'transform 0.05s';
+      ptr.style.transform = 'translateX(-50%) rotate(5deg)';
+      setTimeout(() => {
+        ptr.style.transform = 'translateX(-50%) rotate(0deg)';
+      }, 50);
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      // Landed!
+      spinning = false;
+      const landed = activeChallenges[targetIndex];
+      showCard(landed);
+      removeChallengeFromWheel(landed.id);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// ── Remove from wheel ──
+function removeChallengeFromWheel(id) {
+  removedIds.add(id);
+  activeChallenges = allChallenges.filter(c => !removedIds.has(c.id));
+  updateRemainingCount();
+
+  setTimeout(() => {
+    currentRotation = 0;
+    drawWheel(currentRotation);
+    document.getElementById('spinBtn').disabled = false;
+
+    if (activeChallenges.length === 0) {
+      document.getElementById('allDone').style.display = 'block';
+      document.getElementById('spinBtn').style.display = 'none';
+    }
+  }, 600);
+
+  renderSettingsList();
+}
+
+function updateRemainingCount() {
+  document.getElementById('remainCount').textContent = activeChallenges.length;
+}
+
+// ── Card display ──
+const CARD_CONFIGS = {
+  1: { // Josh Garrels voice
+    html: `<span class="emoji-main">🎤</span>
+           <span class="orbit" style="font-size:1.4rem;">🎶</span>
+           <span class="orbit" style="font-size:1.2rem;">🎵</span>
+           <span class="orbit" style="font-size:1.3rem;">🎼</span>
+           <span class="sparkle" style="top:10px;left:20px;animation-delay:0s;"></span>
+           <span class="sparkle" style="top:60px;right:15px;animation-delay:0.4s;"></span>
+           <span class="sparkle" style="bottom:20px;left:40px;animation-delay:0.8s;"></span>`
+  },
+  2: { // Photo with strangers
+    html: `<span class="emoji-main" style="font-size:3.5rem;">📸</span>
+           <span class="float-emoji" style="top:5px;left:10px;font-size:1.8rem;animation-delay:0s;">🤳</span>
+           <span class="float-emoji" style="bottom:10px;right:10px;font-size:1.8rem;animation-delay:0.5s;">👥</span>
+           <span class="sparkle" style="top:0;right:25px;animation-delay:0.2s;background:var(--neon-blue);"></span>
+           <span class="sparkle" style="bottom:15px;left:20px;animation-delay:0.6s;background:var(--neon-pink);"></span>`
+  },
+  3: { // 30 Seconds
+    html: `<span class="pulse-emoji" style="font-size:4rem;">⏱️</span>
+           <span class="float-emoji" style="top:0;right:5px;font-size:1.5rem;animation-delay:0.3s;">🏃</span>
+           <span class="float-emoji" style="bottom:5px;left:10px;font-size:1.5rem;animation-delay:0.7s;">💨</span>
+           <span class="sparkle" style="top:20px;left:15px;animation-delay:0s;background:var(--gold);"></span>`
+  },
+  4: { // Moo instead of talking
+    html: `<span class="wiggle-emoji" style="font-size:4.5rem;">🐄</span>
+           <span class="float-emoji" style="top:0;right:5px;font-size:1.4rem;animation-delay:0s;">💬</span>
+           <span class="float-emoji" style="top:15px;right:20px;font-size:1rem;animation-delay:0.3s;">🔇</span>
+           <span class="float-emoji" style="bottom:10px;left:5px;font-size:1.3rem;animation-delay:0.6s;">🔊</span>`
+  },
+  5: { // Sing She Always Gets What She Wants
+    html: `<span class="dance-emoji" style="font-size:3.5rem;">🎵</span>
+           <span class="orbit" style="font-size:1.6rem;">🐄</span>
+           <span class="orbit" style="font-size:1.4rem;">🎤</span>
+           <span class="orbit" style="font-size:1.3rem;">😂</span>
+           <span class="sparkle" style="top:5px;left:30px;animation-delay:0.2s;background:var(--neon-pink);"></span>
+           <span class="sparkle" style="bottom:10px;right:20px;animation-delay:0.7s;background:var(--gold);"></span>`
+  },
+  6: { // Cow joke
+    html: `<span class="emoji-main" style="font-size:3rem;">😂</span>
+           <span class="float-emoji" style="top:5px;left:10px;font-size:2.2rem;animation-delay:0s;">🐮</span>
+           <span class="float-emoji" style="bottom:5px;right:10px;font-size:1.5rem;animation-delay:0.4s;">🤣</span>
+           <span class="sparkle" style="top:15px;right:25px;animation-delay:0.3s;background:var(--neon-green);"></span>
+           <span class="sparkle" style="bottom:20px;left:30px;animation-delay:0.6s;background:var(--gold);"></span>`
+  },
+  7: { // Dance to I Like to Move It
+    html: `<span class="dance-emoji" style="font-size:4rem;">💃</span>
+           <span class="orbit" style="font-size:1.5rem;">🕺</span>
+           <span class="orbit" style="font-size:1.3rem;">📱</span>
+           <span class="orbit" style="font-size:1.4rem;">🎶</span>
+           <span class="sparkle" style="top:5px;left:15px;animation-delay:0s;background:var(--neon-pink);"></span>
+           <span class="sparkle" style="bottom:10px;right:25px;animation-delay:0.5s;background:var(--neon-blue);"></span>`
+  },
+  8: { // National Anthem
+    html: `<span class="pulse-emoji" style="font-size:4rem;">🇿🇦</span>
+           <span class="float-emoji" style="top:0;right:0;font-size:2rem;animation-delay:0s;">📢</span>
+           <span class="float-emoji" style="bottom:5px;left:5px;font-size:1.5rem;animation-delay:0.5s;">🎵</span>
+           <span class="sparkle" style="top:20px;left:20px;animation-delay:0.2s;background:var(--gold);width:8px;height:8px;"></span>
+           <span class="sparkle" style="bottom:15px;right:15px;animation-delay:0.8s;background:var(--neon-green);width:8px;height:8px;"></span>`
+  },
+  9: { // Charades
+    html: `<span class="shake-emoji" style="font-size:4rem;">🎭</span>
+           <span class="float-emoji" style="top:5px;left:10px;font-size:1.6rem;animation-delay:0s;">🤔</span>
+           <span class="float-emoji" style="bottom:10px;right:5px;font-size:1.6rem;animation-delay:0.4s;">👆</span>
+           <span class="sparkle" style="top:10px;right:20px;animation-delay:0.3s;background:var(--neon-blue);"></span>`
+  },
+  10: { // Rock Paper Scissors
+    html: `<span class="shake-emoji" style="font-size:3.5rem;">✊</span>
+           <span class="float-emoji" style="top:0;right:5px;font-size:2rem;animation-delay:0s;">✌️</span>
+           <span class="float-emoji" style="bottom:5px;left:5px;font-size:2rem;animation-delay:0.3s;">🖐️</span>
+           <span class="float-emoji" style="top:50%;left:0;font-size:1.3rem;animation-delay:0.6s;">✂️</span>`
+  },
+  11: { // Cows deserve to vote
+    html: `<span class="pulse-emoji" style="font-size:3.5rem;">🗳️</span>
+           <span class="orbit" style="font-size:1.6rem;">🐄</span>
+           <span class="orbit" style="font-size:1.3rem;">📋</span>
+           <span class="orbit" style="font-size:1.4rem;">🎩</span>
+           <span class="sparkle" style="top:10px;left:25px;animation-delay:0s;background:var(--gold);"></span>
+           <span class="sparkle" style="bottom:15px;right:20px;animation-delay:0.5s;background:var(--neon-blue);"></span>`
+  },
+  12: { // German cow
+    html: `<span class="wiggle-emoji" style="font-size:3.5rem;">🐄</span>
+           <span class="float-emoji" style="top:0;right:0;font-size:2rem;animation-delay:0s;">🇩🇪</span>
+           <span class="float-emoji" style="bottom:5px;left:5px;font-size:1.5rem;animation-delay:0.3s;">🍺</span>
+           <span class="float-emoji" style="top:50%;left:0;font-size:1.3rem;animation-delay:0.7s;">🥨</span>
+           <span class="sparkle" style="top:15px;left:20px;animation-delay:0.4s;background:var(--gold);"></span>`
+  },
+  free: { // Free pass
+    html: `<span class="dance-emoji" style="font-size:4.5rem;">🎉</span>
+           <span class="orbit" style="font-size:1.5rem;">⭐</span>
+           <span class="orbit" style="font-size:1.3rem;">✨</span>
+           <span class="orbit" style="font-size:1.4rem;">🎊</span>
+           <span class="sparkle" style="top:5px;left:15px;animation-delay:0s;background:var(--neon-green);width:8px;height:8px;"></span>
+           <span class="sparkle" style="bottom:10px;right:20px;animation-delay:0.3s;background:var(--neon-pink);width:8px;height:8px;"></span>
+           <span class="sparkle" style="top:50%;left:5px;animation-delay:0.6s;background:var(--gold);width:8px;height:8px;"></span>
+           <span class="sparkle" style="bottom:40px;left:30px;animation-delay:0.9s;background:var(--neon-blue);width:8px;height:8px;"></span>`
+  },
+  default: {
+    html: `<span class="pulse-emoji" style="font-size:4rem;">🎯</span>
+           <span class="orbit" style="font-size:1.3rem;">⭐</span>
+           <span class="orbit" style="font-size:1.2rem;">✨</span>
+           <span class="sparkle" style="top:10px;left:20px;animation-delay:0s;background:var(--gold);"></span>
+           <span class="sparkle" style="bottom:15px;right:25px;animation-delay:0.5s;background:var(--neon-pink);"></span>`
+  }
+};
+
+function showCard(challenge) {
+  const overlay = document.getElementById('cardOverlay');
+  const card = document.getElementById('challengeCard');
+  const numEl = document.getElementById('cardNumber');
+  const animEl = document.getElementById('cardAnimation');
+  const textEl = document.getElementById('cardText');
+
+  const isFree = challenge.theme === 'free';
+  card.className = 'challenge-card' + (isFree ? ' card-free-pass' : '');
+
+  numEl.textContent = isFree ? '★ FREE PASS ★' : `CHALLENGE #${challenge.displayNum || challenge.id}`;
+
+  const config = CARD_CONFIGS[challenge.id] || (isFree ? CARD_CONFIGS.free : CARD_CONFIGS.default);
+  animEl.innerHTML = config.html;
+
+  textEl.textContent = challenge.text;
+
+  overlay.classList.add('active');
+
+  if (isFree) {
+    launchConfetti();
+  }
+}
+
+function closeCard(e) {
+  if (e && e.target !== document.getElementById('cardOverlay') && !e.target.classList.contains('card-close-btn')) return;
+  document.getElementById('cardOverlay').classList.remove('active');
+}
+
+// ── Confetti ──
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#f0c040', '#ff2d7b', '#00d4ff', '#39ff14', '#8338ec', '#ff6b35', '#ef476f'];
+
+  for (let i = 0; i < 120; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 200,
+      w: 6 + Math.random() * 8,
+      h: 4 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 4,
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      opacity: 1
+    });
+  }
+
+  let frame = 0;
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    frame++;
+
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.04;
+      p.rotation += p.rotSpeed;
+      if (frame > 80) p.opacity -= 0.015;
+
+      if (p.opacity <= 0) return;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.globalAlpha = Math.max(0, p.opacity);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+
+    if (frame < 200 && pieces.some(p => p.opacity > 0)) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  requestAnimationFrame(animateConfetti);
+}
+
+// ── Settings ──
+function toggleSettings() {
+  document.getElementById('settingsOverlay').classList.toggle('active');
+  renderSettingsList();
+}
+
+function closeSettings(e) {
+  if (e.target === document.getElementById('settingsOverlay')) {
+    document.getElementById('settingsOverlay').classList.remove('active');
+  }
+}
+
+function renderSettingsList() {
+  const list = document.getElementById('challengeList');
+  list.innerHTML = '';
+
+  allChallenges.forEach(c => {
+    const isRemoved = removedIds.has(c.id);
+    const item = document.createElement('div');
+    item.className = 'challenge-item' + (isRemoved ? ' removed' : '');
+
+    const isFree = c.theme === 'free';
+    const label = isFree ? '★' : (c.displayNum || c.id);
+
+    item.innerHTML = `
+      <span class="num">${label}</span>
+      <span class="text">${c.text}</span>
+      ${isRemoved
+        ? `<button class="restore-btn" onclick="restoreChallenge(${c.id})">Restore</button>`
+        : `<button class="remove-btn" onclick="manualRemove(${c.id})">Remove</button>`
+      }
+    `;
+    list.appendChild(item);
+  });
+}
+
+function manualRemove(id) {
+  removedIds.add(id);
+  activeChallenges = allChallenges.filter(c => !removedIds.has(c.id));
+  updateRemainingCount();
+  currentRotation = 0;
+  drawWheel(currentRotation);
+  renderSettingsList();
+  showToast('Challenge removed');
+
+  if (activeChallenges.length === 0) {
+    document.getElementById('allDone').style.display = 'block';
+    document.getElementById('spinBtn').style.display = 'none';
+  }
+}
+
+function restoreChallenge(id) {
+  removedIds.delete(id);
+  activeChallenges = allChallenges.filter(c => !removedIds.has(c.id));
+  updateRemainingCount();
+  currentRotation = 0;
+  drawWheel(currentRotation);
+  renderSettingsList();
+  showToast('Challenge restored');
+  document.getElementById('allDone').style.display = 'none';
+  document.getElementById('spinBtn').style.display = '';
+}
+
+function restoreAll() {
+  removedIds.clear();
+  activeChallenges = [...allChallenges];
+  updateRemainingCount();
+  currentRotation = 0;
+  drawWheel(currentRotation);
+  renderSettingsList();
+  showToast('All challenges restored!');
+  document.getElementById('allDone').style.display = 'none';
+  document.getElementById('spinBtn').style.display = '';
+}
+
+function resetAll() {
+  allChallenges = JSON.parse(JSON.stringify(DEFAULT_CHALLENGES));
+  removedIds.clear();
+  activeChallenges = [...allChallenges];
+  nextId = 15;
+  updateRemainingCount();
+  currentRotation = 0;
+  drawWheel(currentRotation);
+  renderSettingsList();
+  showToast('Reset to original challenges!');
+  document.getElementById('allDone').style.display = 'none';
+  document.getElementById('spinBtn').style.display = '';
+}
+
+function addChallenge() {
+  const input = document.getElementById('newChallenge');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const newChallenge = {
+    id: nextId++,
+    text: text,
+    icon: '🎯',
+    theme: 'custom',
+    displayNum: allChallenges.length + 1
+  };
+
+  allChallenges.push(newChallenge);
+  activeChallenges = allChallenges.filter(c => !removedIds.has(c.id));
+  updateRemainingCount();
+  currentRotation = 0;
+  drawWheel(currentRotation);
+  renderSettingsList();
+  input.value = '';
+  showToast('Challenge added!');
+  document.getElementById('allDone').style.display = 'none';
+  document.getElementById('spinBtn').style.display = '';
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Particles ──
+function createParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['var(--gold)', 'var(--neon-pink)', 'var(--neon-blue)', 'var(--neon-green)'];
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = -(Math.random() * 20) + 's';
+    p.style.width = (2 + Math.random() * 4) + 'px';
+    p.style.height = p.style.width;
+    container.appendChild(p);
+  }
+}
+
+// ── Responsive resize ──
+function handleResize() {
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', handleResize);
+
+// ── Init ──
+createParticles();
+drawWheel(0);
+updateRemainingCount();
+</script>
+</body>
+</html>
